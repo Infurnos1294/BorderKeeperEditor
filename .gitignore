@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+/.unity-preview/
+/editor-settings.json
+/border.json
+/border-edited.json
+/README.txt
+*.bak
+*.tmp
