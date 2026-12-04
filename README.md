@@ -1,28 +1,23 @@
 # Border Keeper Character Editor
 
-Windows save editor for **Border Keeper 1.1**. Edit or create characters, customize outfits, save presets, and preview changes in 3D.
+Edit or create characters in **Border Keeper 1.1**, customize outfits, save appearance presets, and preview changes with the game's 3D models. The editor supports English and Russian.
 
-## Install
+**[Download for Windows x64](https://github.com/Infurnos1294/BorderKeeperEditor/releases/latest/download/BorderKeeperEditor-Windows-x64.zip)** · [Release notes](https://github.com/Infurnos1294/BorderKeeperEditor/releases/latest) · [Editor guide](GUIDE.md)
 
-1. Download `BorderKeeperEditor-Windows-x64.zip` from [Releases](https://github.com/Infurnos1294/BorderKeeperEditor/releases).
-2. Extract the `BorderKeeperEditor` folder next to `Border Keeper.exe`.
-3. Double-click `BorderKeeperEditor.exe`. No Python installation is required.
+## Quick start
 
-To run from source, install Python 3.9 or newer with Tcl/Tk, place the source folder in the same location, and run `Start-Editor.cmd`.
+1. Extract the `BorderKeeperEditor` folder next to `Border Keeper.exe`.
+2. Launch `BorderKeeperEditor.exe`. The Windows build runs without a Python installation and opens the default save automatically when it finds it.
+3. Select a character or click **New character…**. Use **Profile → Body shape** to adjust the model's proportions, or **Turn on 3D** to preview changes.
+4. Close the game before clicking **Write to save**. The editor creates a backup. Use **Save a copy…** to export a separate file.
 
-See the [detailed setup and editing guide](GUIDE.md) for character settings, 3D preview, and save recovery.
+Already installed? Close the editor and replace `BorderKeeperEditor.exe` in your existing editor folder. Your presets and language are stored in `editor-settings.json`.
 
-## Use
+The 3D preview uses the installed game files and the Windows .NET Framework 4 C# compiler. First launch can take a few minutes. See the [editor guide](GUIDE.md) for contact settings, troubleshooting, and restoring a backup.
 
-- Select a character or click **New character**.
-- Click **Turn on 3D**. Drag to rotate and scroll to zoom. The first launch may take a few minutes.
-- Close the game, then click **Write to save**. The editor creates a backup. Use **Save a copy** to keep a separate edited save.
+## Developer setup
 
-The 3D preview uses your installed game files and the Windows .NET Framework 4 C# compiler.
-
-## Build the Windows executable
-
-On Windows, install Python with Tcl/Tk, then run these commands in PowerShell from the source folder.
+Install Python 3.9 or newer with Tcl/Tk. To run from source, place the source folder next to `Border Keeper.exe` and run `Start-Editor.cmd`. To build the executable, run these commands in PowerShell from the source folder.
 
 ```powershell
 python -m pip install pyinstaller==6.22.3
@@ -30,3 +25,7 @@ python -m pip install pyinstaller==6.22.3
 ```
 
 The executable is created at `dist/BorderKeeperEditor.exe`.
+
+## Report a problem
+
+Include the editor version, game version, and steps to reproduce. For a preview problem, include the relevant error from `unity.log`. [GitHub Issues](https://github.com/Infurnos1294/BorderKeeperEditor/issues)

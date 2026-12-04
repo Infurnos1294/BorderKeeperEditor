@@ -1,11 +1,15 @@
 # Border Keeper Editor Guide
 
+This guide covers Border Keeper 1.1 with editor v1.0.2 or newer. The ready-to-run Windows build includes everything the editor needs to start.
+
 ## Set up the editor
 
-1. Download `BorderKeeperEditor-Windows-x64.zip` from [Releases](https://github.com/Infurnos1294/BorderKeeperEditor/releases).
+1. [Download the current Windows x64 ZIP](https://github.com/Infurnos1294/BorderKeeperEditor/releases/latest/download/BorderKeeperEditor-Windows-x64.zip).
 2. Extract its `BorderKeeperEditor` folder next to `Border Keeper.exe`.
-3. Open `BorderKeeperEditor.exe`. The Windows build includes Python. Use the language selector in the top bar to switch between English and Russian.
+3. Open `BorderKeeperEditor.exe`. Use the language selector in the top bar to switch between English and Russian.
 4. The editor opens `Border Keeper_Data/Saves/border.json` automatically when it finds it. Use **Open save…** to select a different save or a backup.
+
+To update an existing installation, close the editor and replace its executable with the one from the ZIP. Keep `editor-settings.json` in that folder to carry over your language and presets.
 
 ## Edit or create a character
 
@@ -19,7 +23,7 @@ Select an entry under **Characters** to edit it. Use **New character…** to cre
 | Visitor weight and other contact details | **Contact**. The game uses a saved contact weight when it builds the visitor's inspection record. |
 | Statuses, flags, or interests | **Advanced**. |
 
-Use **Body shape** to change how tall the character looks. Border Keeper 1.1 calculates `detailedData.height` when generating a character and copies it into exported character cards. The model and inspection screens use other data.
+Use **Body shape** to change how tall the character looks. The game calculates `detailedData.height` during character generation and copies it into exported cards. For recorded height, weapons, abilities, and other shared save fields, open **JSON → Edit full JSON…**. Regular edits preserve these values.
 
 Use **Discard draft** to remove a draft before writing it. **Reset changes** restores the selected character's last saved values.
 
@@ -54,7 +58,6 @@ The first launch prepares a separate Unity copy in `.unity-preview` and may take
 - **Write to save** updates the open save and creates a timestamped `border.json.before-editor-*.bak` alongside it. Close the game first so it cannot overwrite the edit on exit.
 - **Save a copy…** writes a complete save to a separate file when you choose a new destination.
 - Use **JSON → View and copy JSON** for the selected character's raw record. To add a draft manually, also open **View contact JSON**. Add the character record to `phoneBook` and its linked contact record to `contacts`, preserving their shared ID.
-- **Edit full JSON…** includes the shared save fields for recorded height, weapons, abilities, and progression. The editor preserves these fields when you edit through the regular forms.
 - To roll back, close the game and editor, keep a separate copy of the current save, then copy the desired backup into the Saves folder under the name `border.json`.
 
 ## Troubleshooting
