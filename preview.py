@@ -64,7 +64,7 @@ class Preview:
         result = subprocess.run(
             [str(compiler), '/nologo', '/noconfig', '/nostdlib+', '/utf8output', '/target:library', '/out:' + str(dll),
              *('/reference:' + str(managed / (ref + '.dll')) for ref in refs),
-             str(self.editor / 'PreviewBridge.cs')],
+             str(Path(__file__).with_name('PreviewBridge.cs'))],
             capture_output=True, text=True, encoding='utf-8', errors='replace', creationflags=subprocess.CREATE_NO_WINDOW,
         )
         if result.returncode:

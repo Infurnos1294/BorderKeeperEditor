@@ -1,6 +1,7 @@
 """Border Keeper 1.1 character editor for Windows."""
 
 from copy import deepcopy
+import ctypes
 from pathlib import Path
 import math
 import queue
@@ -18,8 +19,10 @@ from preview import Preview
 from savefile import SaveFile, change_outfit, encode, make_character, outfit_items, read_json, replace_genes, replace_status
 
 
-HERE = Path(__file__).resolve().parent
-CAT = read_json((HERE / 'catalog.json').read_bytes())
+BUNDLE = Path(__file__).resolve().parent
+FROZEN = getattr(sys, 'frozen', False)
+HERE = Path(sys.executable).resolve().parent if FROZEN else BUNDLE
+CAT = read_json((BUNDLE / 'catalog.json').read_bytes())
 DATA = 'Border Keeper_Data'
 DEFAULT_SAVE = Path(DATA) / 'Saves' / 'border.json'
 SETTINGS = HERE / 'editor-settings.json'
@@ -1196,6 +1199,9 @@ class Editor:
 
 
 if __name__ == '__main__':
+    if FROZEN:
+        # Unity and the C# compiler need the normal Windows DLL search path.
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
     root = tk.Tk()
     Editor(root)
     root.mainloop()

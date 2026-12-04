@@ -4,9 +4,11 @@ Windows save editor for **Border Keeper 1.1**. Edit or create characters, custom
 
 ## Install
 
-1. Install Python 3.9 or later with Tcl/Tk enabled.
-2. Clone this repository or extract its ZIP as `BorderKeeperEditor` next to `Border Keeper.exe`.
-3. Run `Start-Editor.cmd`. The editor opens the game's save automatically.
+1. Download `BorderKeeperEditor-Windows-x64.zip` from [Releases](https://github.com/Infurnos1294/BorderKeeperEditor/releases).
+2. Extract the `BorderKeeperEditor` folder next to `Border Keeper.exe`.
+3. Double-click `BorderKeeperEditor.exe`. No Python installation is required.
+
+To run from source, install Python 3.9 or newer with Tcl/Tk, place the source folder in the same location, and run `Start-Editor.cmd`.
 
 ## Use
 
@@ -15,3 +17,14 @@ Windows save editor for **Border Keeper 1.1**. Edit or create characters, custom
 - Close the game, then click **Write to save**. The editor creates a backup. Use **Save a copy** to keep a separate edited save.
 
 The 3D preview uses your installed game files and the Windows .NET Framework 4 C# compiler.
+
+## Build the Windows executable
+
+On Windows, install Python with Tcl/Tk, then run these commands in PowerShell from the source folder.
+
+```powershell
+python -m pip install pyinstaller==6.22.3
+.\build-windows.ps1
+```
+
+The executable is created at `dist/BorderKeeperEditor.exe`.
