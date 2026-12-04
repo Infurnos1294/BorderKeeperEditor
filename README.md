@@ -10,6 +10,8 @@ Windows save editor for **Border Keeper 1.1**. Edit or create characters, custom
 
 To run from source, install Python 3.9 or newer with Tcl/Tk, place the source folder in the same location, and run `Start-Editor.cmd`.
 
+See the [detailed setup and editing guide](GUIDE.md) for character settings, 3D preview, and save recovery.
+
 ## Use
 
 - Select a character or click **New character**.
