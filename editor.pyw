@@ -45,7 +45,7 @@ GENE_GROUPS = {
 SLOTS = ('Голова', 'Аксессуар', 'Верх', 'Низ', 'Верх белья', 'Низ белья', 'Обувь')
 BODY_VALUES = CAT['genes']['Body']
 PALETTE_VALUES = [EMPTY, *(f'{index} · {value["name"]}' for index, value in enumerate(CAT['palettes']))]
-NULLABLE = ('faction', 'weapon', 'loadout', 'detailedData.faction')
+NULLABLE = ('faction', 'loadout')
 POSES = {'Стойка': 'Idle', 'Рука на бедре': 'KA_Idle43_HandOnHip', 'Стойка 2': 'Posing_Standing2',
          'Задумчивость': 'Thinking', 'Боевая стойка': 'Idle_Combat'}
 FACES = {'Нейтральное': 'Normal', 'Улыбка': 'Happy', 'Грусть': 'Sad', 'Злость': 'Angry', 'Растерянность': 'Scared'}
@@ -83,7 +83,7 @@ class Editor:
         self.save = None
         self.active = None
         self.rows = []
-        self.fields, self.genes, self.slots, self.moods = {}, {}, {}, {}
+        self.fields, self.genes, self.slots = {}, {}, {}
         self.preview = None
         self.preview_cancel = None
         self.preview_debounce = None
@@ -171,7 +171,7 @@ class Editor:
         self.tabs = ttk.Notebook(middle)
         self.tabs.pack(fill='both', expand=True)
         self.pages = {}
-        for name in ('Профиль', 'Внешность', 'Одежда', 'Параметры', 'Контакт', 'JSON'):
+        for name in ('Профиль', 'Внешность', 'Одежда', 'Контакт', 'Дополнительно', 'JSON'):
             tab = ttk.Frame(self.tabs)
             self.tabs.add(tab, text=tr(name))
             self.pages[name] = self.scroll_frame(tab)
@@ -487,29 +487,27 @@ class Editor:
         if previous != key:
             self.yaw = 0
             self.zoom = 1.0
-        self.fields, self.genes, self.slots, self.moods = {}, {}, {}, {}
+        self.fields, self.genes, self.slots = {}, {}, {}
         for page in self.pages.values():
             for child in page.winfo_children():
                 child.destroy()
         bodies = character.get('statusEffects') or []
         self.gene('Профиль', 0, 'Body', tr('Тип тела'), bodies)
         self.gene('Профиль', 1, 'Body Shape', tr('Фигура'), bodies)
-        self.note('Профиль', 2, 'Пропорции модели меняются геном фигуры. Для более компактного телосложения попробуйте Petite или Shortstack, если они доступны. Рост в анкете — отдельное поле записи.')
+        self.note('Профиль', 2, 'Пропорции модели меняются геном фигуры. Для более компактного телосложения попробуйте Petite или Shortstack, если они доступны.')
         for row, (path, label, options) in enumerate((
             ('name', tr('Имя'), None), ('lastName', tr('Фамилия'), None), ('race', tr('Раса'), CAT['racial']),
             ('personality', tr('Характер'), CAT['personalities']), ('faction', tr('Фракция'), CAT['factions']),
-            ('voicePitch', tr('Высота голоса'), None), ('appearance.size', tr('Коэффициент size'), None),
-            ('appearance.faceEmission', tr('Свечение лица'), None), ('detailedData.height', tr('Рост в анкете (м)'), None),
-            ('detailedData.weight', tr('Вес в данных'), None), ('detailedData.faction', tr('Фракция в анкете'), CAT['factions']),
-            ('detailedData.isGagged', tr('Кляп'), ('false', 'true')), ('bound', tr('Связан'), ('false', 'true')),
+            ('appearance.faceEmission', tr('Свечение лица'), None),
+            ('detailedData.isGagged', tr('Кляп'), ('false', 'true')),
         ), start=3):
             self.field('Профиль', row, path, label, character, options)
         self.fields['race'][0].trace_add('write', lambda *_: self.filter_genes())
         self.genes['Body'][0].trace_add('write', lambda *_: self.filter_genes())
         self.appearance_page(bodies)
         self.wardrobe(character)
-        self.attributes(character)
         self.contact_page(contact)
+        self.advanced_page()
         self.json_page(key)
         watched = [entry[0] for name, entry in self.fields.items() if name == 'race' or name.startswith('appearance.')]
         watched.extend(var for var, _, _ in self.genes.values())
@@ -658,26 +656,6 @@ class Editor:
                     palette.set(self.palette_display(suggested_palette(item, CAT)))
         self.fields['loadout'][0].set(name)
 
-    def attributes(self, character):
-        page = self.pages['Параметры']
-        for row, (field, label, values) in enumerate((
-            ('level', tr('Уровень'), None), ('experience', tr('Опыт'), None), ('levelUpUnspentPoints', tr('Свободные очки'), None),
-            ('weapon', tr('Оружие'), CAT['weapons']), ('weaponAffixes.level', tr('Уровень оружия'), None),
-        )):
-            self.field('Параметры', row, field, label, character, values)
-        ttk.Button(page, text=tr('Способности, состояния, флаги…'), command=self.advanced_lists).grid(row=5, column=0, columnspan=3, sticky='w', pady=8)
-        ttk.Label(page, text=tr('Показатели'), style='Heading.TLabel').grid(row=6, column=0, columnspan=3, sticky='w', pady=(8, 4))
-        for index, value in enumerate(character.get('moodValues') or []):
-            if not isinstance(value, dict):
-                continue
-            name = value.get('name', '')
-            row = index + 7
-            ttk.Label(page, text=name).grid(row=row, column=0, sticky='w', pady=4)
-            original = str(value.get('value', 0))
-            variable = tk.StringVar(value=original)
-            ttk.Entry(page, textvariable=variable).grid(row=row, column=1, sticky='ew', pady=4)
-            self.moods[index] = variable, original, name
-
     def contact_page(self, contact):
         if contact is None:
             ttk.Label(self.pages['Контакт'], text=tr('Для этого персонажа отдельной записи контакта нет.')).grid(sticky='w')
@@ -714,15 +692,15 @@ class Editor:
             if value not in ('true', 'false'):
                 raise ValueError(tr('«{0}» принимает true или false.', label))
             return value == 'true'
-        if isinstance(old, int) or field in ('level', 'experience', 'levelUpUnspentPoints', 'weaponAffixes.level'):
+        if isinstance(old, int):
             try:
                 number = int(value)
             except ValueError:
                 raise ValueError(tr('«{0}» принимает целое число.', label)) from None
-            if not -2147483648 <= number <= 2147483647 or field == 'level' and number < 1:
+            if not -2147483648 <= number <= 2147483647:
                 raise ValueError(tr('Число в поле «{0}» вне диапазона.', label))
             return number
-        if isinstance(old, float) or field in ('voicePitch', 'appearance.size', 'appearance.faceEmission', 'detailedData.height', 'detailedData.weight'):
+        if isinstance(old, float) or field == 'appearance.faceEmission':
             try:
                 number = float(value.replace(',', '.'))
             except ValueError:
@@ -777,10 +755,6 @@ class Editor:
             wardrobe[slot] = ('' if item.get() == EMPTY else item.get(), palette)
         if wardrobe:
             change_outfit(character['appearance'], wardrobe, CAT['clothing'])
-        if not preview:
-            for index, (var, original, label) in self.moods.items():
-                if var.get() != original:
-                    character['moodValues'][index]['value'] = self.parse(var.get(), 0.0, '', label)
         return character, contact, uniform
 
     def commit(self):
@@ -813,8 +787,6 @@ class Editor:
             self.genes[group] = var, var.get(), widget
         for slot, (item, color, _, _) in self.slots.items():
             self.slots[slot] = item, color, item.get(), color.get()
-        for index, (var, _, label) in self.moods.items():
-            self.moods[index] = var, var.get(), label
         return True
 
     def reset(self):
@@ -914,22 +886,17 @@ class Editor:
                        else tr('Замените объект contacts[{0}]. ID — {1}.', index, contact["id"]))
             self.text_window(tr('JSON контакта'), caption, encode(contact))
 
-    def advanced_lists(self):
-        if not self.commit():
-            return
-        character = self.save.record(self.active)
-        window = tk.Toplevel(self.root, background=BG)
-        window.title(tr('Параметры списков'))
-        window.geometry('335x235')
-        window.transient(self.root)
-        window.grab_set()
+    def advanced_page(self):
+        page = self.pages['Дополнительно']
         condition_ids = sorted({item for items in CAT['conditions'].values() for item in items})
         known_flags = sorted({flag for _, record in self.save.records() for flag in (record.get('flags') or [])
                               if isinstance(flag, str) and not flag.startswith('trackstat_')})
-        flag_help = (tr('Обычно это поле оставляют пустым. Флаги хранит сама игра, например origin_* задаёт происхождение, stat_* хранит счётчик, а trackstat_* может содержать ID другого персонажа. Список под полем ввода берётся из этого сейва. Добавляйте по одному известному флагу на строку.'))
+        flag_help = tr('Обычно это поле оставляют пустым. Флаги хранит сама игра, например origin_* задаёт происхождение, stat_* хранит счётчик, а trackstat_* может содержать ID другого персонажа. Список под полем ввода берётся из этого сейва. Добавляйте по одному известному флагу на строку.')
 
         def edit(path, label, available):
-            window.destroy()
+            if not self.commit():
+                return
+            character = self.save.record(self.active)
 
             def apply(value):
                 updated = deepcopy(character)
@@ -937,15 +904,17 @@ class Editor:
                 self.save.update(self.active, updated)
                 self.show_record(self.active)
 
-            self.text_window(tr(label), tr(flag_help if path == 'flags' else 'По одному игровому идентификатору на строку.'),
+            help_text = flag_help if path == 'flags' else tr('По одному игровому идентификатору на строку.')
+            self.text_window(tr(label), help_text,
                              '\n'.join(get_at(character, path) or []), apply, available)
 
-        for path, label, values in (
-            ('learnedAbilities', tr('Способности'), CAT['abilities']), ('statusEffects', tr('Гены и другие состояния'), condition_ids),
-            ('flags', tr('Флаги'), known_flags), ('weaponAffixes.affixes', tr('Модификаторы оружия'), CAT['affixes']),
-            ('interests.interests', tr('Интересы'), CAT['items']),
-        ):
-            ttk.Button(window, text=tr(label), command=lambda p=path, n=label, v=values: edit(p, n, v)).pack(fill='x', padx=12, pady=(6, 0))
+        for row, (path, label, values) in enumerate((
+            ('statusEffects', 'Гены и другие состояния', condition_ids),
+            ('flags', 'Флаги', known_flags),
+            ('interests.interests', 'Интересы', CAT['items']),
+        )):
+            ttk.Button(page, text=tr(label), command=lambda p=path, n=label, v=values: edit(p, n, v)).grid(
+                row=row, column=0, sticky='w', pady=4)
 
     def write(self, copy=False):
         if not self.commit():

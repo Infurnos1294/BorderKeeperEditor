@@ -14,10 +14,12 @@ Select an entry under **Characters** to edit it. Use **New character…** to cre
 | What you want to change | Where to change it |
 | --- | --- |
 | Visual build and proportions | **Profile → Body shape**. Try **Petite** or **Shortstack** for a more compact build when available for the selected race and body type. |
-| Height written in the character record | **Profile → Recorded height (m)**. Enter `1.60` for 160 cm. The game stores this number separately from the model's proportions. |
 | Hair, face, eyes, skin, or other genes | **Appearance**. Run **Check compatibility** after changing the race or body type. |
-| Name, personality, or voice pitch | **Profile**. |
-| Level, weapon, abilities, or flags | **Stats**. Open **Abilities, statuses, and flags…** for list fields. |
+| Name, personality, faction, or gagged state | **Profile**. |
+| Visitor weight and other contact details | **Contact**. The game uses a saved contact weight when it builds the visitor's inspection record. |
+| Statuses, flags, or interests | **Advanced**. |
+
+Use **Body shape** to change how tall the character looks. Border Keeper 1.1 calculates `detailedData.height` when generating a character and copies it into exported character cards. The model and inspection screens use other data.
 
 Use **Discard draft** to remove a draft before writing it. **Reset changes** restores the selected character's last saved values.
 
@@ -35,7 +37,7 @@ Use **Presets… → Save current look…** to reuse a look on another character
 | --- | --- |
 | **Contact → Trust toward the player** | Long-term relationship with the player. The editor accepts values from −100 to +100. The save stores it in the `You` entry in `relationships`. |
 | **Contact → Recent treatment** | Temporary mood modifier from −40 to +40. It gradually fades after the last visit. |
-| **Stats → Abilities, statuses, and flags… → Flags** | Game-managed identifiers. An empty list is normal. Use known IDs from the save and enter one per line. Some `trackstat_*` flags refer to a specific character ID. |
+| **Advanced → Flags** | Game-managed identifiers. An empty list is normal. Use known IDs from the save and enter one per line. Some `trackstat_*` flags refer to a specific character ID. |
 
 In Border Keeper 1.1, taking a photo with the in-person phone camera triggers the visitor's departure regardless of trust. **Ask for a photo** in messages is a separate action. Higher trust and a better contact mood improve the chance of agreement.
 
@@ -52,6 +54,7 @@ The first launch prepares a separate Unity copy in `.unity-preview` and may take
 - **Write to save** updates the open save and creates a timestamped `border.json.before-editor-*.bak` alongside it. Close the game first so it cannot overwrite the edit on exit.
 - **Save a copy…** writes a complete save to a separate file when you choose a new destination.
 - Use **JSON → View and copy JSON** for the selected character's raw record. To add a draft manually, also open **View contact JSON**. Add the character record to `phoneBook` and its linked contact record to `contacts`, preserving their shared ID.
+- **Edit full JSON…** includes the shared save fields for recorded height, weapons, abilities, and progression. The editor preserves these fields when you edit through the regular forms.
 - To roll back, close the game and editor, keep a separate copy of the current save, then copy the desired backup into the Saves folder under the name `border.json`.
 
 ## Troubleshooting
